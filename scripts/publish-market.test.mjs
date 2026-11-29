@@ -68,3 +68,21 @@ test('invalid packid, entry and version are rejected before packaging',()=>{
   assert.throws(()=>productionManifest({packid:'a',version:'1.0.0',entry:'../outside'}));
   assert.throws(()=>productionManifest({packid:'a',version:'1.0.0'}));
 });
+
+test('market payload declares all packaged platforms when manifest omits support flags',()=>{
+  const source={packid:'plugin-a',version:'1.0.0',entry:'dist/index.html'};
+  const payload=marketPayload(source,'owner/repo','v1.0.0','1.0.0');
+  assert.equal(payload.supportMacos,true);
+  assert.equal(payload.supportWindows,true);
+  assert.equal(payload.supportLinux,true);
+  assert.equal(source.supportMacos,undefined);
+  assert.equal(source.supportWindows,undefined);
+  assert.equal(source.supportLinux,undefined);
+});
+test('market payload preserves explicit platform restrictions',()=>{
+  const source={packid:'plugin-a',version:'1.0.0',entry:'dist/index.html',supportMacos:false,supportWindows:false,supportLinux:false};
+  const payload=marketPayload(source,'owner/repo','v1.0.0','1.0.0');
+  assert.equal(payload.supportMacos,false);
+  assert.equal(payload.supportWindows,false);
+  assert.equal(payload.supportLinux,false);
+});
