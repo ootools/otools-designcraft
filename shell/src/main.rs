@@ -20,7 +20,7 @@ mod web {
     use std::cell::{Cell, RefCell};
 
     use designcraft_engine::Session;
-    use designcraft_ui_egui::{DesignApp, ImportRequest, ImportedFile, Inbox, Services, theme::Brightness};
+    use designcraft_ui_egui::{DesignApp, ImportedFile, Inbox, Services, theme::Brightness};
     use wasm_bindgen::closure::Closure;
     use wasm_bindgen::JsCast as _;
 
@@ -115,14 +115,9 @@ mod web {
     /// 字节交给 `download` 服务。宿主侧由 index.html 的 name→path 映射兜底——首次保存
     /// 弹对话框，之后同名静默覆写（见 `shell/index.html` 的 `saveFile`）。
     fn services(inbox: Inbox) -> Services {
-        let shared = inbox.clone();
         if crate::otools::available() {
-            let open_inbox = shared.clone();
             return Services {
-                open_async: Some(Box::new(move |request: ImportRequest| {
-                    let _ = &open_inbox;
-                    crate::otools::pick_open_request(&request);
-                })),
+                open_async: Some(Box::new(crate::otools::pick_open)),
                 write: Some(Box::new(|name: &str, bytes: &[u8]| {
                     if let Err(e) = crate::otools::deliver(name, bytes) {
                         log::error!("写 {name} 失败：{e}");
@@ -135,7 +130,7 @@ mod web {
                     }
                     Ok(())
                 })),
-                inbox: Some(shared),
+                inbox: Some(inbox),
                 ..Services::default()
             };
         }

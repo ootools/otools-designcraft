@@ -122,16 +122,6 @@ pub fn pick_open(request: ImportRequest) {
     });
 }
 
-/// `ImportRequest` 是不是 `Clone`？不是（上游只按需移动）。这里手动重建一份。
-fn request_clone(request: &ImportRequest) -> ImportRequest {
-    ImportRequest { purpose: request.purpose.clone(), target: request.target }
-}
-
-pub fn pick_open_request(request: &ImportRequest) {
-    // ImportRequest 不可 Clone：先拷出需要的字段再交出去。
-    pick_open(request_clone(request));
-}
-
 /// 取走宿主投递的文件并推进 inbox：下一帧由 `WebShell::logic` 交给应用
 /// （与「文件 ▸ 打开」和拖放同一条路，含文档/媒体分流）。
 ///
@@ -145,7 +135,7 @@ pub fn drain_delivered() {
         let name = field(&item, "name").unwrap_or_else(|| "Document.designcraft".to_string());
         let data = field(&item, "dataBase64").unwrap_or_default();
         match base64_decode(&data) {
-            Ok(bytes) => push(ImportRequest { purpose: "open".into(), target: None }, name, bytes),
+            Ok(bytes) => push(ImportRequest { purpose: "open".into(), ..Default::default() }, name, bytes),
             Err(e) => log::error!("宿主投递 {name} 失败：{e}"),
         }
     }
