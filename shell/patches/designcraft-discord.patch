@@ -1,113 +1,76 @@
 diff --git a/crates/ui-egui/src/about.rs b/crates/ui-egui/src/about.rs
-index 30e4827..5e6c3c6 100644
+index 823358f..001384f 100644
 --- a/crates/ui-egui/src/about.rs
 +++ b/crates/ui-egui/src/about.rs
-@@ -182,16 +182,6 @@ pub fn show(app: &mut DesignApp, ctx: &egui::Context) {
-                     .color(t.text_dim),
-             ));
-             ui.add_space(16.0);
--            if discord_button(ui, crate::i18n::tr(&app.ui.language, "Join the ArtCraft Discord"), vec2(300.0, 40.0)) {
--                open = Some("discord");
--            }
--            ui.add_space(4.0);
--            ui.label(crate::rtl::widget(
--                ui,
--                egui::RichText::new(crate::i18n::tr(&app.ui.language, "discord.gg/artcraft — help, feedback and show-and-tell"))
--                    .size(11.0)
--                    .color(t.text_dim),
--            ));
-             ui.add_space(14.0);
-             ui.horizontal(|ui| {
-                 // Centre the row of links.
-diff --git a/crates/ui-egui/src/chrome/app_bar.rs b/crates/ui-egui/src/chrome/app_bar.rs
-index b93113d..5b40227 100644
---- a/crates/ui-egui/src/chrome/app_bar.rs
-+++ b/crates/ui-egui/src/chrome/app_bar.rs
-@@ -299,10 +299,6 @@ pub fn app_bar(app: &mut DesignApp, ui: &mut egui::Ui) {
-                                 app.status(crate::i18n::tr(&app.ui.language, "Export a PDF, IDML or package to share — no cloud account needed."));
-                             }
-                             ui.add_space(8.0);
--                            // Always one click away: the ArtCraft community Discord.
--                            if crate::about::discord_button(ui, "Discord", vec2(78.0, 22.0)) {
--                                let _ = app.run("help.discord", json!({}));
--                            }
-                             tools_start = ui.min_rect().min.x;
-                             ui.data_mut(|d| d.insert_temp(egui::Id::unique("app_bar_tools_start"), tools_start));
-                             ui.min_rect().width()
+@@ -204,14 +204,6 @@ mod framework {
+         }
+         Text::new(tr("Page layout for print and screen — fast, open and scriptable.")).sizing(Sizing::FillWidth).show(ui);
+         Text::new(tr("Part of the ArtCraft suite of open creative tools.")).shade(Shade::Muted).sizing(Sizing::FillWidth).show(ui);
+-        if discord_button(ui, tr("Join the ArtCraft Discord"), "about_discord") {
+-            *open = Some("discord");
+-        }
+-        Text::new(tr("discord.gg/artcraft — help, feedback and show-and-tell"))
+-            .role(TypeRole::Caption)
+-            .shade(Shade::Muted)
+-            .sizing(Sizing::FillWidth)
+-            .show(ui);
+         Row::new().id_salt("about_links").wrap(true).show(ui, |ui, _| {
+             for (text, key) in [("DesignCraft page", "appPage"), ("GitHub", "github"), ("getartcraft.com", "website"), ("Report an issue", "issues")]
+             {
 diff --git a/crates/ui-egui/src/chrome/start_screen.rs b/crates/ui-egui/src/chrome/start_screen.rs
-index 6e52487..1d8a68b 100644
+index e12fea8..8424db7 100644
 --- a/crates/ui-egui/src/chrome/start_screen.rs
 +++ b/crates/ui-egui/src/chrome/start_screen.rs
-@@ -62,8 +62,6 @@ pub fn start_screen(app: &mut DesignApp, ui: &mut egui::Ui) {
-                         let _ = app.run("file.newSample", json!({}));
-                     }
-                 });
--                ui.add_space(20.0);
--                community_card(app, ui);
-                 recent_files(app, ui);
-                 ui.add_space(24.0);
-                 ui.label(crate::rtl::widget(
-@@ -218,55 +216,3 @@ fn recent_preview_texture(ctx: &egui::Context, path: &str, modified: Option<std:
-     ctx.data_mut(|d| d.insert_temp::<Cached>(key, (modified, tex.clone())));
+@@ -57,7 +57,7 @@ fn recent_preview_texture(ctx: &egui::Context, path: &str, modified: Option<std:
      tex
  }
--
--/// Start screen: the ArtCraft community (Discord first) and project links.
--fn community_card(app: &mut DesignApp, ui: &mut egui::Ui) {
--    let t = Tokens::get(ui.ctx());
--    egui::Frame::NONE.fill(t.panel).corner_radius(10.0).inner_margin(egui::Margin::same(14)).show(ui, |ui| {
--        // Wide enough for the longer translations of the line under the title, with the button
--        // at the right edge; the text wraps before the button's space rather than run under it.
--        const BUTTON: egui::Vec2 = vec2(190.0, 38.0);
--        ui.set_max_width(760.0);
--        ui.horizontal(|ui| {
--            let (r, _) = ui.allocate_exact_size(vec2(44.0, 44.0), Sense::hover());
--            crate::about::paint_mark(ui, r, crate::about::BRAND);
--            ui.add_space(8.0);
--            let label = crate::i18n::tr(&app.ui.language, "Join our Discord");
--            let button = crate::about::discord_button_size(ui.ctx(), label, BUTTON);
--            let text_width = (ui.available_width() - button.x - 16.0).max(120.0);
--            ui.vertical(|ui| {
--                ui.set_max_width(text_width);
--                ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
--                ui.label(crate::rtl::widget(
--                    ui,
--                    egui::RichText::new(crate::i18n::tr(&app.ui.language, "Join the ArtCraft community")).font(semibold(14.0)).color(t.text_strong),
--                ));
--                ui.label(crate::rtl::widget(
--                    ui,
--                    egui::RichText::new(crate::i18n::tr(&app.ui.language, "Get help, share your layouts and shape what we build next."))
--                        .size(12.0)
--                        .color(t.text_dim),
--                ));
--                ui.add_space(4.0);
--                ui.horizontal(|ui| {
--                    for (text, id) in [("DesignCraft page", "help.appPage"), ("GitHub", "help.github"), ("getartcraft.com", "help.website")] {
--                        let url = designcraft_engine::links::get(&id[5..]).unwrap_or_default();
--                        let l = ui
--                            .add(egui::Label::new(egui::RichText::new(text).size(12.0).color(t.accent).underline()).sense(Sense::click()))
--                            .on_hover_text(url)
--                            .on_hover_cursor(egui::CursorIcon::PointingHand);
--                        if l.clicked() {
--                            let _ = app.run(id, json!({}));
+ 
+-/// The start screen on the framework's components: the welcome text and the three buttons, the community card, the recent
++/// The start screen on the framework's components: the welcome text and the three buttons, the recent
+ /// files and the presets as cards, with the same commands.
+ mod framework {
+     use super::{DesignApp, START_SCREEN_RECENT, Tokens, json, recent_file_stat, recent_preview_texture};
+@@ -209,35 +209,6 @@ mod framework {
+                         asks.push(Ask::Run("file.newSample", json!({})));
+                     }
+                 });
+-                GroupBox::new(tr("Join the ArtCraft community"), None).id_salt("start_community").show(ui, |ui, _| {
+-                    Row::new().id_salt("start_community_row").fill_width().show(ui, |ui, _| {
+-                        Picture::painter("", ThumbAspect::SQUARE, move |cx, rect| {
+-                            crate::about::paint_mark_in(cx.painter.ctx(), &cx.painter, rect, crate::about::BRAND);
+-                        })
+-                        .id_salt("start_mark")
+-                        .extent(PictureSize::Thumb(ThumbSize::Large))
+-                        .show(ui);
+-                        Stack::new().id_salt("start_community_text").fill_width().show(ui, |ui, _| {
+-                            Text::new(tr("Get help, share your layouts and shape what we build next."))
+-                                .shade(Shade::Muted)
+-                                .sizing(Sizing::FillWidth)
+-                                .show(ui);
+-                            Row::new().id_salt("start_links").wrap(true).show(ui, |ui, _| {
+-                                for (text, id) in
+-                                    [("DesignCraft page", "help.appPage"), ("GitHub", "help.github"), ("getartcraft.com", "help.website")]
+-                                {
+-                                    let url = designcraft_engine::links::get(&id[5..]).unwrap_or_default();
+-                                    if Link::new(text).url(url.to_string()).id_salt(id).show(ui).clicked() {
+-                                        asks.push(Ask::Run(id, json!({})));
+-                                    }
+-                                }
+-                            });
+-                        });
+-                        if crate::about::discord_framework(ui, tr("Join our Discord"), "start_discord") {
+-                            asks.push(Ask::Run("help.discord", json!({})));
 -                        }
--                        ui.add_space(8.0);
--                    }
+-                    });
 -                });
--            });
--            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
--                if crate::about::discord_button(ui, label, BUTTON) {
--                    let _ = app.run("help.discord", json!({}));
--                }
--            });
--        });
--    });
--}
+                 if !rows.is_empty() {
+                     Text::new(tr("Recent files")).role(TypeRole::BodyStrong).sizing(Sizing::FillWidth).show(ui);
+                     TileRow::new().id_salt("start_recent").show(ui, |ui, _| {
 diff --git a/crates/ui-egui/src/menus/tree.rs b/crates/ui-egui/src/menus/tree.rs
-index 6ab2e17..60952ec 100644
+index 8508e2a..c31588b 100644
 --- a/crates/ui-egui/src/menus/tree.rs
 +++ b/crates/ui-egui/src/menus/tree.rs
-@@ -107,7 +107,6 @@ pub enum AppMenuItem {
+@@ -163,7 +163,6 @@ pub enum AppMenuItem {
  pub const MAC_APP_MENU: &[AppMenuItem] = &[
      AppMenuItem::Cmd { id: "dc-about", label: "About DesignCraft", command: "help.about" },
      AppMenuItem::Cmd { id: "dc-updates", label: "Check for Updates…", command: "help.checkForUpdates" },
@@ -116,10 +79,10 @@ index 6ab2e17..60952ec 100644
      AppMenuItem::Cmd { id: "dc-settings", label: "Settings…", command: "app.preferences" },
      AppMenuItem::Language,
 diff --git a/crates/ui-egui/src/menus/ui_commands.rs b/crates/ui-egui/src/menus/ui_commands.rs
-index 4a75a99..d007d1c 100644
+index ad8b0af..85199e1 100644
 --- a/crates/ui-egui/src/menus/ui_commands.rs
 +++ b/crates/ui-egui/src/menus/ui_commands.rs
-@@ -371,7 +371,6 @@ pub const UI_COMMANDS: &[(&str, &str, Option<&str>, &str)] = &[
+@@ -659,7 +659,6 @@ pub const UI_COMMANDS: &[(&str, &str, Option<&str>, &str)] = &[
          "{on?: bool, at?: [x, y] (points from the canvas's top-left)} — the Contextual Task Bar stays where it is (or at `at`) instead of following the selection; with neither, toggles",
      ),
      ("window.taskBarReset", "Reset Bar Position", None, "{} — the Contextual Task Bar follows the selection again, under it"),
@@ -128,10 +91,10 @@ index 4a75a99..d007d1c 100644
      ("help.github", "DesignCraft on GitHub…", None, "{} — opens https://github.com/storytold/designcraft"),
      ("help.issues", "Report an Issue…", None, "{} — opens the GitHub issue tracker"),
 diff --git a/crates/ui-egui/src/theme.rs b/crates/ui-egui/src/theme.rs
-index 8efa2e4..0fc5b87 100644
+index ab969c7..f1ba101 100644
 --- a/crates/ui-egui/src/theme.rs
 +++ b/crates/ui-egui/src/theme.rs
-@@ -3,6 +3,19 @@
+@@ -4,6 +4,19 @@
  use std::sync::Arc;
  
  use egui::{Color32, CornerRadius, FontData, FontDefinitions, FontFamily, FontId, Stroke, TextStyle, Visuals};
@@ -151,9 +114,9 @@ index 8efa2e4..0fc5b87 100644
  use serde::{Deserialize, Serialize};
  
  #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-@@ -537,6 +550,14 @@ pub(crate) fn font_definitions(craft: &'static [designcraft_fonts::CraftFont], l
-         let mut seen = std::collections::HashSet::new();
-         fonts.families.insert(FontFamily::Name(family.into()), stack.filter(|n| seen.insert(n.clone())).collect());
+@@ -536,6 +549,14 @@ pub(crate) fn font_definitions(craft: &'static [designcraft_fonts::CraftFont], l
+             stack.push("mono".into());
+         }
      }
 +    // 宿主注入的 fallback（CJK / 阿拉伯）追加到每个字体族末尾：拉丁字形仍走前面的 UI 字体，
 +    // 缺字时才回落到它，覆盖中文 / 日文 / 阿拉伯文界面与文档文本。

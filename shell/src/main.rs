@@ -205,6 +205,7 @@ mod web {
                             app.ui.brightness = brightness;
                             app.restyle = true;
                         }
+                        app.install_framework(&cc.egui_ctx);
                         if has_flag(&query, "sample") {
                             let _ = app.run("file.newSample", serde_json::json!({}));
                         }

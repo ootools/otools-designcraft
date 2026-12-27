@@ -3,7 +3,7 @@
   "ssh": "git@github.com:storytold/designcraft.git",
   "https": "https://github.com/storytold/designcraft.git",
   "ref": "main",
-  "commit": "cdd650ccddcd945bc3bd050f40299955a7dd1c4b",
+  "commit": "2b6fe335232b9b6cfbfe8680d410601d6c07e529",
   "strategy": "shallow-fetch-pinned-commit",
   "note": "上游代码不入库。改这个 commit 并跑 node scripts/fetch-upstream.mjs 即可同步；务必用完整 SHA，保证可复现。"
 }

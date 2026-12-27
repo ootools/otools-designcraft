@@ -36,6 +36,7 @@ node scripts/smoke-mcp.mjs ..          # 参数是各 craft 仓库的共同父�
 
 | 插件版本 | 上游标签 | 上游提交 | 打包日期 |
 | --- | --- | --- | --- |
+| 0.1.9 | main | `2b6fe335232b9b6cfbfe8680d410601d6c07e529` | 2026-12-27 |
 | 0.1.7 | v0.15.2+ | `ea214dd44dbfbfed23ffd79e5efaba375510afb4` | 2026-10-31 |
 | 0.1.6 | v0.13.0 | `dcce40fb8731213c1f8e31cdd23444995afc62ce` | 2026-10-27 |
 | 0.1.5 | v0.10.0 | `15a2f3c8c88ae2e011e5912149ac67460ea6d949` | 2026-10-24 |
@@ -54,7 +55,7 @@ node scripts/build-wasm.mjs         # trunk build --release → dist/
 
 详细约定见 [AGENTS.md](./AGENTS.md)。
 
-## 当前移植快照（2026-11-25）
+## 当前移植快照（2026-12-27）
 
-当前 `upstream.pin` 固定到 [`cdd650ccddcd`](https://github.com/storytold/designcraft/commit/cdd650ccddcd945bc3bd050f40299955a7dd1c4b)。
-本次同步包含上游自 `2d9b83b48eee` 之后的更新；插件发布版本维持不变，发布时再记录发行版本。
+插件 0.1.9 使用上游 0.23.0（`upstream.pin`：[`2b6fe335232b`](https://github.com/storytold/designcraft/commit/2b6fe335232b9b6cfbfe8680d410601d6c07e529)）。
+接入新版界面框架，保留文档字体桥和宿主文件读写。

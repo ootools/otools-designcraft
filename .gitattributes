@@ -1,0 +1,2 @@
+# git apply reads patch files verbatim, including on Windows.
+shell/patches/*.patch text eol=lf
